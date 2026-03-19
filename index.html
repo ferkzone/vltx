@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>VLTX — Technology Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080808;--surface:#111;--surface2:#1a1a1a;--border:#242424;--accent:#e8ff4a;--text:#f0f0f0;--muted:#666;--muted2:#444;--danger:#ff5252;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--accent);}
+img{display:block;width:100%;height:100%;object-fit:cover;}
+.page{display:none;min-height:100vh;padding-top:64px;}.page.active{display:block;}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface);border:1px solid var(--accent);color:var(--text);padding:13px 22px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;z-index:2000;opacity:0;pointer-events:none;transition:all .35s;white-space:nowrap;display:flex;align-items:center;gap:10px;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}#toast .ti{color:var(--accent);}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;background:rgba(8,8,8,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-weight:800;font-size:22px;letter-spacing:.1em;color:var(--accent);cursor:pointer;}
+.nav-links{display:flex;gap:2px;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:500;padding:7px 14px;border:1px solid transparent;transition:all .2s;cursor:pointer;}
+.nav-links a:hover{color:var(--text);}
+.nav-links a.active{color:var(--accent);border-color:var(--border);}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.search-toggle{background:none;border:none;color:var(--muted);font-size:19px;cursor:pointer;padding:6px;line-height:1;transition:color .2s;}
+.search-toggle:hover{color:var(--accent);}
+.cart-btn{position:relative;background:none;border:1px solid var(--border);color:var(--text);padding:9px 20px;font-family:'Syne',sans-serif;font-size:11px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.cart-btn:hover{border-color:var(--accent);color:var(--accent);}
+.cart-count{position:absolute;top:-8px;right:-8px;background:var(--accent);color:#000;width:20px;height:20px;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform .3s;}
+.cart-count.bump{transform:scale(1.5);}
+.hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:6px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);transition:all .3s;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:var(--surface);border-bottom:1px solid var(--border);padding:20px 24px;flex-direction:column;z-index:99;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:color .2s;}
+.mobile-menu a:hover,.mobile-menu a.active{color:var(--accent);}
+.search-bar{position:fixed;top:64px;left:0;right:0;z-index:98;background:var(--surface);border-bottom:1px solid var(--border);padding:14px 48px;transform:translateY(-100%);transition:transform .3s;display:flex;gap:12px;}
+.search-bar.open{transform:translateY(0);}
+.search-input{flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 18px;font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color .2s;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--muted);}
+.search-close{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;}
+.hero{min-height:calc(100vh - 64px);display:flex;align-items:center;padding:60px 48px 80px;position:relative;overflow:hidden;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.3;}
+.hero-glow{position:absolute;top:30%;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(232,255,74,.07) 0%,transparent 70%);}
+.hero-content{position:relative;z-index:1;max-width:860px;}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px;display:flex;align-items:center;gap:12px;}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--accent);}
+.hero-title{font-size:clamp(50px,8vw,96px);font-weight:800;line-height:.95;letter-spacing:-.02em;margin-bottom:26px;}
+.hero-title span{color:var(--accent);display:block;}
+.hero-sub{font-size:14px;color:var(--muted);max-width:460px;line-height:1.9;margin-bottom:44px;font-family:'DM Mono',monospace;font-weight:300;}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;}
+.btn-primary{background:var(--accent);color:#000;padding:13px 30px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:pointer;transition:all .2s;}
+.btn-primary:hover{background:#fff;transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--muted);padding:13px 30px;font-family:'Syne',sans-serif;font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--text);color:var(--text);}
+.hero-stats{position:absolute;right:48px;bottom:80px;display:flex;flex-direction:column;gap:22px;text-align:right;}
+.stat-num{font-size:34px;font-weight:800;color:var(--accent);line-height:1;}
+.stat-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;}
+.ticker{border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;padding:13px 0;background:var(--surface);}
+.ticker-inner{display:flex;gap:64px;animation:ticker 22s linear infinite;white-space:nowrap;}
+.ticker-item{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.ticker-item em{color:var(--accent);font-style:normal;margin-right:8px;}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.catalog-section{padding:80px 48px 60px;}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px;}
+.section-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px;}
+.section-title{font-size:clamp(26px,3.5vw,42px);font-weight:800;letter-spacing:-.02em;}
+.section-desc{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-top:8px;}
+.filter-bar{display:flex;gap:4px;flex-wrap:wrap;}
+.filter-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:7px 15px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;cursor:pointer;transition:all .2s;text-transform:uppercase;}
+.filter-btn.active,.filter-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(232,255,74,.05);}
+.search-results-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;margin-bottom:24px;}
+.search-results-label span{color:var(--accent);}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px;}
+.product-card{background:var(--surface);position:relative;overflow:hidden;cursor:pointer;}
+.product-card::before{content:'';position:absolute;inset:0;border:1px solid transparent;transition:border-color .3s;z-index:2;pointer-events:none;}
+.product-card:hover::before{border-color:var(--accent);}
+.product-img-wrap{aspect-ratio:1;overflow:hidden;position:relative;background:var(--surface2);}
+.product-img-wrap img{transition:transform .6s ease;}
+.product-card:hover .product-img-wrap img{transform:scale(1.06);}
+.product-badge{position:absolute;top:12px;left:12px;background:var(--accent);color:#000;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;letter-spacing:.1em;padding:3px 9px;text-transform:uppercase;z-index:3;}
+.product-badge.deal{background:var(--danger);color:#fff;}
+.product-overlay{position:absolute;inset:0;background:rgba(8,8,8,.82);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s;z-index:3;}
+.product-card:hover .product-overlay{opacity:1;}
+.overlay-btn{background:var(--accent);color:#000;border:none;padding:10px 24px;font-family:'Syne',sans-serif;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transform:translateY(10px);transition:transform .3s;}
+.product-card:hover .overlay-btn{transform:translateY(0);}
+.product-info{padding:16px;}
+.product-brand{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px;}
+.product-name{font-weight:700;font-size:13px;margin-bottom:10px;}
+.product-footer{display:flex;align-items:center;justify-content:space-between;}
+.product-price{font-size:16px;font-weight:800;color:var(--accent);}
+.product-price-old{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted2);text-decoration:line-through;margin-left:6px;}
+.product-rating{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+.stars{color:var(--accent);}
+.img-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--surface2);}
+.img-fallback span:first-child{font-size:46px;opacity:.5;}
+.img-fallback span:last-child{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;}
+.empty-state{grid-column:1/-1;text-align:center;padding:80px 24px;}
+.empty-icon{font-size:52px;margin-bottom:16px;}.empty-title{font-size:18px;font-weight:700;margin-bottom:8px;}
+.empty-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.page-hero{padding:80px 48px 40px;position:relative;overflow:hidden;}
+.page-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.25;}
+.page-hero-inner{position:relative;z-index:1;}
+.page-hero h1{font-size:clamp(38px,6vw,68px);font-weight:800;letter-spacing:-.02em;margin-bottom:14px;}
+.page-hero h1 span{color:var(--accent);}
+.page-hero p{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted);max-width:520px;line-height:1.9;}
+.brands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px;padding:0 48px 80px;}
+.brand-card{background:var(--surface);padding:36px;position:relative;overflow:hidden;transition:background .25s;}
+.brand-card:hover{background:var(--surface2);}
+.brand-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--accent);transition:width .35s;}
+.brand-card:hover::after{width:100%;}
+.brand-logo-area{display:flex;align-items:center;gap:16px;margin-bottom:20px;}
+.brand-icon{width:52px;height:52px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.brand-name{font-size:20px;font-weight:800;}
+.brand-origin{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;}
+.brand-desc{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:20px;}
+.brand-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.brand-tag{font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);border:1px solid rgba(232,255,74,.3);padding:4px 10px;letter-spacing:.1em;text-transform:uppercase;}
+.brand-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted2);margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+.brand-count span{color:var(--accent);}
+.deals-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 48px 48px;}
+.deal-card{background:var(--surface);padding:32px;border-top:2px solid var(--accent);}
+.deal-card:nth-child(2){border-color:var(--danger);}
+.deal-card:nth-child(3){border-color:#4affd4;}
+.deal-pct{font-size:52px;font-weight:800;line-height:1;margin-bottom:8px;color:var(--accent);}
+.deal-card:nth-child(2) .deal-pct{color:var(--danger);}
+.deal-card:nth-child(3) .deal-pct{color:#4affd4;}
+.deal-title{font-size:16px;font-weight:700;margin-bottom:8px;}
+.deal-desc{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);line-height:1.7;}
+.countdown{display:flex;align-items:center;gap:20px;padding:0 48px;margin-bottom:48px;flex-wrap:wrap;}
+.countdown-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.countdown-units{display:flex;gap:12px;}
+.cu-wrap{text-align:center;}
+.cu-num{background:var(--surface);border:1px solid var(--border);width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--accent);}
+.cu-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;}
+.soporte-channels{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:0 48px 48px;}
+.channel-card{background:var(--surface);padding:28px;text-align:center;}
+.channel-icon{font-size:28px;margin-bottom:12px;}
+.channel-title{font-size:14px;font-weight:700;margin-bottom:6px;}
+.channel-info{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-bottom:4px;}
+.channel-hours{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+.soporte-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 48px 80px;}
+.soporte-col{background:var(--surface);padding:40px;}
+.col-title{font-size:22px;font-weight:800;margin-bottom:8px;}
+.col-sub{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:28px;line-height:1.7;}
+.faq-item{margin-bottom:2px;}
+.faq-question{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:var(--surface2);cursor:pointer;gap:12px;}
+.fq-text{font-size:13px;font-weight:600;}
+.fq-icon{color:var(--accent);font-size:18px;transition:transform .3s;flex-shrink:0;}
+.faq-item.open .fq-icon{transform:rotate(45deg);}
+.faq-answer{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);line-height:1.9;background:var(--surface2);max-height:0;overflow:hidden;transition:max-height .35s,padding .35s;padding:0 18px;}
+.faq-item.open .faq-answer{max-height:180px;padding:0 18px 16px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;display:block;margin-bottom:6px;}
+.form-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:11px 15px;font-family:'DM Mono',monospace;font-size:12px;outline:none;transition:border-color .2s;width:100%;}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--muted2);}
+textarea.form-input{resize:vertical;min-height:90px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);max-width:780px;width:100%;max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;transform:translateY(18px);transition:transform .3s;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;transition:all .2s;}
+.modal-close:hover{border-color:var(--accent);color:var(--accent);}
+.modal-imgs{background:var(--surface2);}
+.modal-main-img{overflow:hidden;aspect-ratio:1;}
+.modal-details{padding:32px;display:flex;flex-direction:column;}
+.modal-brand-lbl{font-family:'DM Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px;}
+.modal-name-lbl{font-size:22px;font-weight:800;margin-bottom:6px;}
+.modal-price-row{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;}
+.modal-price-lbl{font-size:26px;font-weight:800;color:var(--accent);}
+.modal-price-old-lbl{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted2);text-decoration:line-through;}
+.modal-rating-lbl{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:6px;}
+.modal-desc-lbl{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);line-height:1.9;margin-bottom:20px;flex:1;}
+.modal-specs-wrap{border-top:1px solid var(--border);padding-top:16px;margin-bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.spec-key{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px;}
+.spec-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--text);}
+.modal-qty{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.qty-label{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+.qty-controls{display:flex;align-items:center;border:1px solid var(--border);}
+.qty-btn{background:none;border:none;color:var(--text);width:32px;height:32px;font-size:16px;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;}
+.qty-btn:hover{background:var(--surface2);}
+.qty-num{width:36px;text-align:center;font-family:'DM Mono',monospace;font-size:13px;border-left:1px solid var(--border);border-right:1px solid var(--border);height:32px;display:flex;align-items:center;justify-content:center;}
+.modal-add-btn{width:100%;background:var(--accent);color:#000;border:none;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.modal-add-btn:hover{background:#fff;}
+.cart-drawer{position:fixed;right:0;top:0;bottom:0;width:420px;background:var(--surface);z-index:200;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;border-left:1px solid var(--border);}
+.cart-drawer.open{transform:translateX(0);}
+.cart-header{padding:22px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cart-title{font-size:16px;font-weight:800;}
+.cart-title span{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);font-weight:400;margin-left:8px;}
+.close-drawer{background:none;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.close-drawer:hover{border-color:var(--accent);color:var(--accent);}
+.cart-items{flex:1;overflow-y:auto;padding:18px 26px;display:flex;flex-direction:column;gap:12px;}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.cart-empty-icon{font-size:40px;margin-bottom:14px;display:block;}
+.cart-empty p{font-family:'DM Mono',monospace;font-size:12px;}
+.cart-item{display:grid;grid-template-columns:60px 1fr;gap:12px;padding:12px;background:var(--surface2);position:relative;}
+.ci-img{width:60px;height:60px;overflow:hidden;background:var(--bg);}
+.ci-brand{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px;}
+.ci-name{font-size:12px;font-weight:700;margin-bottom:7px;}
+.ci-row{display:flex;align-items:center;justify-content:space-between;}
+.ci-price{font-weight:800;color:var(--accent);font-size:13px;}
+.ci-qty{display:flex;align-items:center;border:1px solid var(--border);}
+.ciq-btn{background:none;border:none;color:var(--text);width:25px;height:25px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ciq-btn:hover{background:var(--border);}
+.ciq-num{width:26px;text-align:center;font-family:'DM Mono',monospace;font-size:11px;border-left:1px solid var(--border);border-right:1px solid var(--border);height:25px;display:flex;align-items:center;justify-content:center;}
+.ci-remove{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--muted2);font-size:15px;cursor:pointer;transition:color .2s;}
+.ci-remove:hover{color:var(--danger);}
+.cart-footer{padding:18px 26px;border-top:1px solid var(--border);}
+.cart-subtotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.subtotal-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.subtotal-val{font-size:22px;font-weight:800;color:var(--accent);}
+.checkout-btn{width:100%;background:var(--accent);color:#000;border:none;padding:14px;font-family:'Syne',sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.checkout-btn:hover{background:#fff;}
+.checkout-btn:disabled{opacity:.35;cursor:not-allowed;background:var(--muted2);}
+.checkout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:600;display:flex;align-items:flex-start;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s;overflow-y:auto;}
+.checkout-overlay.open{opacity:1;pointer-events:all;}
+.checkout-modal{background:var(--surface);width:100%;max-width:620px;position:relative;padding:44px;transform:translateY(18px);transition:transform .3s;margin:auto;}
+.checkout-overlay.open .checkout-modal{transform:translateY(0);}
+.checkout-title{font-size:28px;font-weight:800;margin-bottom:6px;}
+.checkout-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:32px;letter-spacing:.1em;}
+.form-section{margin-bottom:26px;}
+.form-section-title{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-grid.full{grid-template-columns:1fr;}
+.form-input.error{border-color:var(--danger);}
+.order-summary{background:var(--surface2);padding:18px;margin-bottom:22px;border:1px solid var(--border);}
+.order-row{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:9px;}
+.order-row.total{border-top:1px solid var(--border);padding-top:11px;margin-top:4px;color:var(--accent);font-size:13px;margin-bottom:0;}
+.place-order-btn{width:100%;background:var(--accent);color:#000;border:none;padding:16px;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;}
+.place-order-btn:hover{background:#fff;}
+.success-screen{display:none;flex-direction:column;align-items:center;text-align:center;padding:56px 20px;}
+.success-screen.show{display:flex;}
+.success-checkmark{width:68px;height:68px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--accent);margin-bottom:22px;}
+.success-title{font-size:26px;font-weight:800;color:var(--accent);margin-bottom:10px;}
+.success-sub{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);max-width:340px;line-height:1.9;}
+.features{padding:60px 48px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;}
+.feature{padding:32px;background:var(--surface);text-align:center;}
+.feature-icon{font-size:24px;margin-bottom:12px;}
+.feature-title{font-size:13px;font-weight:700;margin-bottom:5px;}
+.feature-desc{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);line-height:1.7;}
+footer{padding:28px 48px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.footer-logo{font-size:18px;font-weight:800;color:var(--accent);letter-spacing:.1em;}
+.footer-copy{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199;opacity:0;pointer-events:none;transition:opacity .3s;}
+.drawer-backdrop.show{opacity:1;pointer-events:all;}
+@media(max-width:960px){nav{padding:0 20px;}.nav-links{display:none;}.hamburger{display:flex;}.hero{padding:50px 24px 60px;}.hero-stats{right:24px;bottom:40px;}.catalog-section,.page-hero{padding-left:24px;padding-right:24px;}.brands-grid,.soporte-grid,.soporte-channels,.deals-banner,.countdown{padding-left:24px;padding-right:24px;}.features{grid-template-columns:1fr 1fr;}.deals-banner{grid-template-columns:1fr;}.soporte-channels{grid-template-columns:1fr 1fr;}.soporte-grid{grid-template-columns:1fr;}footer{padding:24px;}}
+@media(max-width:600px){.hero-title{font-size:46px;}.hero-stats{display:none;}.products-grid{grid-template-columns:1fr 1fr;}.modal{grid-template-columns:1fr;}.cart-drawer{width:100%;}.checkout-modal{padding:24px 18px;}.form-grid{grid-template-columns:1fr;}.brands-grid{padding:0 20px 40px;}.soporte-channels{grid-template-columns:1fr;}.search-bar{padding:12px 20px;}}
+@media(max-width:380px){.products-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="toast"><span class="ti">✓</span><span id="toastMsg">Agregado al carrito</span></div>
+<div class="drawer-backdrop" id="backdrop" onclick="closeCart()"></div>
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">VLTX</div>
+  <ul class="nav-links">
+    <li><a id="nav-home" onclick="showPage('home')" class="active">Inicio</a></li>
+    <li><a id="nav-productos" onclick="showPage('productos')">Productos</a></li>
+    <li><a id="nav-marcas" onclick="showPage('marcas')">Marcas</a></li>
+    <li><a id="nav-deals" onclick="showPage('deals')">Deals</a></li>
+    <li><a id="nav-soporte" onclick="showPage('soporte')">Soporte</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="search-toggle" onclick="toggleSearch()">&#9906;</button>
+    <button class="cart-btn" onclick="openCart()">Carrito <span class="cart-count" id="cartCount">0</span></button>
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a id="mnav-home" onclick="showPage('home');closeMenu()" class="active">Inicio</a>
+  <a id="mnav-productos" onclick="showPage('productos');closeMenu()">Productos</a>
+  <a id="mnav-marcas" onclick="showPage('marcas');closeMenu()">Marcas</a>
+  <a id="mnav-deals" onclick="showPage('deals');closeMenu()">Deals</a>
+  <a id="mnav-soporte" onclick="showPage('soporte');closeMenu()">Soporte</a>
+</div>
+<div class="search-bar" id="searchBar">
+  <input class="search-input" id="searchInput" placeholder="Buscar productos, marcas..." oninput="handleSearch(this.value)">
+  <button class="search-close" onclick="clearSearch()">&#215;</button>
+</div>
+
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-grid"></div><div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Coleccion 2025</div>
+      <h1 class="hero-title">Tecnologia<span>Sin Limites.</span></h1>
+      <p class="hero-sub">Dispositivos de proxima generacion. Performance sin concesiones, diseno que define.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="showPage('productos')">Ver Catalogo Completo</button>
+        <button class="btn-ghost" onclick="showPage('deals')">Hot Deals</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">480+</div><div class="stat-label">Productos</div></div>
+      <div><div class="stat-num">48h</div><div class="stat-label">Envio Express</div></div>
+      <div><div class="stat-num">4.9</div><div class="stat-label">Rating</div></div>
+    </div>
+  </section>
+  <div class="ticker"><div class="ticker-inner">
+    <span class="ticker-item"><em>*</em>Envio gratis +$800.000</span><span class="ticker-item"><em>*</em>Garantia 2 anos</span>
+    <span class="ticker-item"><em>*</em>Devoluciones 30 dias</span><span class="ticker-item"><em>*</em>Soporte 24/7</span>
+    <span class="ticker-item"><em>*</em>Cuotas sin interes</span><span class="ticker-item"><em>*</em>Envio gratis +$800.000</span>
+    <span class="ticker-item"><em>*</em>Garantia 2 anos</span><span class="ticker-item"><em>*</em>Devoluciones 30 dias</span>
+    <span class="ticker-item"><em>*</em>Soporte 24/7</span><span class="ticker-item"><em>*</em>Cuotas sin interes</span>
+  </div></div>
+  <section class="catalog-section">
+    <div class="section-header"><div><div class="section-label">Mas Vendidos</div><h2 class="section-title">Lo Mejor del Catalogo</h2></div></div>
+    <div class="products-grid" id="homeGrid"></div>
+  </section>
+  <div class="features">
+    <div class="feature"><div class="feature-icon">&#9889;</div><div class="feature-title">Envio Express</div><div class="feature-desc">Entrega 24-48h</div></div>
+    <div class="feature"><div class="feature-icon">&#128274;</div><div class="feature-title">Pago Seguro</div><div class="feature-desc">SSL encriptado</div></div>
+    <div class="feature"><div class="feature-icon">&#8617;</div><div class="feature-title">30 Dias</div><div class="feature-desc">Devolucion gratis</div></div>
+    <div class="feature"><div class="feature-icon">&#128296;</div><div class="feature-title">Soporte 24/7</div><div class="feature-desc">Asistencia tecnica</div></div>
+  </div>
+  <footer><div class="footer-logo">VLTX</div><div class="footer-copy">2025 VLTX Technology.</div></footer>
+</div>
+
+<div id="page-productos" class="page">
+  <section class="catalog-section">
+    <div class="section-header">
+      <div><div class="section-label">Catalogo</div><h2 class="section-title">Todos los Productos</h2><p class="section-desc">Mas de 480 productos disponibles</p></div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterProducts('all',this)">Todo</button>
+        <button class="filter-btn" onclick="filterProducts('audio',this)">Audio</button>
+        <button class="filter-btn" onclick="filterProducts('wearables',this)">Wearables</button>
+        <button class="filter-btn" onclick="filterProducts('perifericos',this)">Perifericos</button>
+        <button class="filter-btn" onclick="filterProducts('computacion',this)">Computacion</button>
+        <button class="filter-btn" onclick="filterProducts('fotografia',this)">Fotografia</button>
+        <button class="filter-btn" onclick="filterProducts('gaming',this)">Gaming</button>
+      </div>
+    </div>
+    <div id="searchResultsLabel" class="search-results-label" style="display:none"></div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+  <footer><div class="footer-logo">VLTX</div><div class="footer-copy">2025 VLTX Technology.</div></footer>
+</div>
+
+<div id="page-marcas" class="page">
+  <div class="page-hero"><div class="page-hero-inner">
+    <div class="section-label">Partners Oficiales</div>
+    <h1>Nuestras <span>Marcas</span></h1>
+    <p>Distribuidores autorizados de las marcas mas innovadoras del mundo tecnologico.</p>
+  </div></div>
+  <div class="brands-grid" id="brandsGrid"></div>
+  <footer><div class="footer-logo">VLTX</div><div class="footer-copy">2025 VLTX Technology.</div></footer>
+</div>
+
+<div id="page-deals" class="page">
+  <div class="page-hero"><div class="page-hero-inner">
+    <div class="section-label" style="color:var(--danger)">Ofertas Activas</div>
+    <h1>Hot <span style="color:var(--danger)">Deals</span></h1>
+    <p>Precios especiales por tiempo limitado. No dejes pasar estas oportunidades unicas.</p>
+  </div></div>
+  <div class="deals-banner">
+    <div class="deal-card"><div class="deal-pct">-30%</div><div class="deal-title">Clearance Audio</div><div class="deal-desc">Hasta 30% en auriculares y parlantes seleccionados.</div></div>
+    <div class="deal-card"><div class="deal-pct">-40%</div><div class="deal-title">Flash Sale Gaming</div><div class="deal-desc">Descuentos flash en perifericos gaming. Solo hasta agotar stock.</div></div>
+    <div class="deal-card"><div class="deal-pct" style="color:#4affd4">2x1</div><div class="deal-title">Accesorios</div><div class="deal-desc">Lleva 2 accesorios seleccionados al precio de uno.</div></div>
+  </div>
+  <div class="countdown">
+    <span class="countdown-label">Oferta termina en:</span>
+    <div class="countdown-units">
+      <div class="cu-wrap"><div class="cu-num" id="cdH">08</div><div class="cu-label">Horas</div></div>
+      <div class="cu-wrap"><div class="cu-num" id="cdM">34</div><div class="cu-label">Min</div></div>
+      <div class="cu-wrap"><div class="cu-num" id="cdS">22</div><div class="cu-label">Seg</div></div>
+    </div>
+  </div>
+  <section class="catalog-section" style="padding-top:0">
+    <div class="section-header"><div><div class="section-label">Productos</div><h2 class="section-title">En Descuento Ahora</h2></div></div>
+    <div class="products-grid" id="dealsGrid"></div>
+  </section>
+  <footer><div class="footer-logo">VLTX</div><div class="footer-copy">2025 VLTX Technology.</div></footer>
+</div>
+
+<div id="page-soporte" class="page">
+  <div class="page-hero"><div class="page-hero-inner">
+    <div class="section-label">Centro de Ayuda</div>
+    <h1>Soporte <span>VLTX</span></h1>
+    <p>Estamos aqui para ayudarte. Consulta nuestras preguntas frecuentes o contactanos.</p>
+  </div></div>
+  <div class="soporte-channels">
+    <div class="channel-card"><div class="channel-icon">&#128172;</div><div class="channel-title">Chat en Vivo</div><div class="channel-info">chat.vltx.com</div><div class="channel-hours">Lun-Vie 8am-10pm</div></div>
+    <div class="channel-card"><div class="channel-icon">&#128231;</div><div class="channel-title">Email</div><div class="channel-info">soporte@vltx.com</div><div class="channel-hours">Respuesta en 2 horas</div></div>
+    <div class="channel-card"><div class="channel-icon">&#128222;</div><div class="channel-title">Telefono</div><div class="channel-info">+57 601 234 5678</div><div class="channel-hours">24/7 disponible</div></div>
+  </div>
+  <div class="soporte-grid">
+    <div class="soporte-col">
+      <h2 class="col-title">Preguntas Frecuentes</h2>
+      <p class="col-sub">Respuestas rapidas a las dudas mas comunes.</p>
+      <div id="faqList"></div>
+    </div>
+    <div class="soporte-col">
+      <h2 class="col-title">Contactanos</h2>
+      <p class="col-sub">// Te respondemos en menos de 2 horas habiles</p>
+      <div class="form-group"><label class="form-label">Nombre Completo</label><input class="form-input" placeholder="Tu nombre"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" placeholder="email@ejemplo.com" type="email"></div>
+      <div class="form-group"><label class="form-label">Numero de Orden (opcional)</label><input class="form-input" placeholder="VLTX-000000"></div>
+      <div class="form-group"><label class="form-label">Asunto</label><select class="form-input"><option>Consulta sobre producto</option><option>Estado de mi pedido</option><option>Devolucion o cambio</option><option>Garantia</option><option>Problema tecnico</option><option>Otro</option></select></div>
+      <div class="form-group"><label class="form-label">Mensaje</label><textarea class="form-input" placeholder="Describe tu consulta..."></textarea></div>
+      <button class="btn-primary" style="width:100%;margin-top:4px;" onclick="submitContact()">Enviar Mensaje</button>
+    </div>
+  </div>
+  <footer><div class="footer-logo">VLTX</div><div class="footer-copy">2025 VLTX Technology.</div></footer>
+</div>
+
+<div class="modal-overlay" id="productModal" onclick="handleModalClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#215;</button>
+    <div class="modal-imgs"><div class="modal-main-img"><img id="modalMainImg" src="" alt="" referrerpolicy="no-referrer"></div></div>
+    <div class="modal-details">
+      <div class="modal-brand-lbl" id="modalBrand"></div>
+      <div class="modal-name-lbl" id="modalName"></div>
+      <div class="modal-price-row"><span class="modal-price-lbl" id="modalPrice"></span><span class="modal-price-old-lbl" id="modalPriceOld"></span></div>
+      <div class="modal-rating-lbl"><span class="stars">&#9733;</span><span id="modalRating"></span></div>
+      <div class="modal-desc-lbl" id="modalDesc"></div>
+      <div class="modal-specs-wrap" id="modalSpecs"></div>
+      <div class="modal-qty"><span class="qty-label">Cantidad</span><div class="qty-controls"><button class="qty-btn" onclick="changeQty(-1)">&#8722;</button><div class="qty-num" id="qtyNum">1</div><button class="qty-btn" onclick="changeQty(1)">+</button></div></div>
+      <button class="modal-add-btn" onclick="addToCartFromModal()">Agregar al Carrito</button>
+    </div>
+  </div>
+</div>
+
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header"><div class="cart-title">Carrito <span id="cartItemCount">0 items</span></div><button class="close-drawer" onclick="closeCart()">&#215;</button></div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty"><span class="cart-empty-icon">&#128722;</span><p>Tu carrito esta vacio</p></div></div>
+  <div class="cart-footer">
+    <div class="cart-subtotal"><span class="subtotal-label">Total</span><span class="subtotal-val" id="cartTotal">$0</span></div>
+    <button class="checkout-btn" id="checkoutBtn" onclick="openCheckout()" disabled>Proceder al Pago</button>
+  </div>
+</div>
+
+<div class="checkout-overlay" id="checkoutOverlay">
+  <div class="checkout-modal">
+    <button class="modal-close" onclick="closeCheckout()" style="position:absolute;top:14px;right:14px;">&#215;</button>
+    <div id="checkoutForm">
+      <h2 class="checkout-title">Checkout</h2>
+      <p class="checkout-sub">// Proceso seguro · SSL encriptado</p>
+      <div class="form-section"><div class="form-section-title">01 - Informacion Personal</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Nombre</label><input class="form-input" id="fname" placeholder="Tu nombre"></div>
+          <div class="form-group"><label class="form-label">Apellido</label><input class="form-input" id="lname" placeholder="Tu apellido"></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="email" placeholder="email@ejemplo.com"></div>
+          <div class="form-group"><label class="form-label">Telefono</label><input class="form-input" id="phone" placeholder="+57 300 0000000"></div>
+        </div>
+      </div>
+      <div class="form-section"><div class="form-section-title">02 - Envio</div>
+        <div class="form-grid full"><div class="form-group"><label class="form-label">Direccion</label><input class="form-input" id="address" placeholder="Calle y numero"></div></div>
+        <div class="form-grid" style="margin-top:12px;"><div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="city" placeholder="Bogota"></div><div class="form-group"><label class="form-label">Codigo Postal</label><input class="form-input" id="zip" placeholder="110111"></div></div>
+      </div>
+      <div class="form-section"><div class="form-section-title">03 - Pago</div>
+        <div class="form-grid full"><div class="form-group"><label class="form-label">Numero de Tarjeta</label><input class="form-input" id="card" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)"></div></div>
+        <div class="form-grid" style="margin-top:12px;"><div class="form-group"><label class="form-label">Vencimiento</label><input class="form-input" id="expiry" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)"></div><div class="form-group"><label class="form-label">CVV</label><input class="form-input" id="cvv" placeholder="123" maxlength="3"></div></div>
+      </div>
+      <div class="order-summary" id="orderSummary"></div>
+      <button class="place-order-btn" onclick="placeOrder()">Confirmar Pedido</button>
+    </div>
+    <div class="success-screen" id="successScreen">
+      <div class="success-checkmark">&#10003;</div>
+      <h3 class="success-title">Pedido Confirmado!</h3>
+      <p class="success-sub">Recibiras un email de confirmacion. Tu pedido llega en 24-48 horas.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function U(id){return 'https://images.unsplash.com/'+id+'?w=600&h=600&fit=crop&q=80&auto=format&ixlib=rb-4.0.3';}
+var ICONS={audio:'🎧',wearables:'⌚',perifericos:'⌨',computacion:'💻',fotografia:'📷',gaming:'🎮'};
+function imgFail(el,cat){el.style.display='none';var w=el.parentNode;w.style.background='#1a1a1a';var d=document.createElement('div');d.className='img-fallback';d.innerHTML='<span>'+(ICONS[cat]||'📦')+'</span><span>'+cat+'</span>';w.appendChild(d);}
+var products=[
+ {id:1,name:'ProBuds X1',brand:'Sony',price:749000,oldPrice:989000,category:'audio',badge:'Oferta',rating:4.8,reviews:234,img:U('photo-1505740420928-5e560c06d30e'),desc:'Auriculares inalambricos con ANC de clase mundial. 30h de bateria, resistencia IPX4.',specs:[{k:'Bateria',v:'30h + estuche'},{k:'Driver',v:'40mm dinamico'},{k:'Conexion',v:'Bluetooth 5.3'},{k:'Peso',v:'250g'}]},
+ {id:2,name:'SoundBar Neo 300',brand:'Bose',price:1190000,oldPrice:null,category:'audio',badge:null,rating:4.6,reviews:98,img:U('photo-1545454675-3531b543be5d'),desc:'Barra de sonido con Dolby Atmos, subwoofer integrado y HDMI ARC.',specs:[{k:'Audio',v:'Dolby Atmos'},{k:'Potencia',v:'200W'},{k:'Conexion',v:'HDMI ARC+BT'},{k:'Multiroom',v:'Si'}]},
+ {id:3,name:'Studio Pods Pro',brand:'Apple',price:990000,oldPrice:1190000,category:'audio',badge:'Sale',rating:4.9,reviews:512,img:U('photo-1572635526819-d2e2734c7a18'),desc:'Audifonos in-ear con chip H2, ANC adaptativo y audio espacial personalizado.',specs:[{k:'Chip',v:'H2'},{k:'Bateria',v:'6h + 30h estuche'},{k:'ANC',v:'Adaptativo'},{k:'Audio',v:'Espacial'}]},
+ {id:4,name:'Turntable LP120',brand:'Audio-Technica',price:1390000,oldPrice:1590000,category:'audio',badge:'Oferta',rating:4.7,reviews:87,img:U('photo-1461360228754-6e81c478b882'),desc:'Tornamesa semiprofesional con traccion directa, USB y preamplificador integrado.',specs:[{k:'Traccion',v:'Directa'},{k:'Veloc.',v:'33/45/78 RPM'},{k:'USB',v:'Si'},{k:'Preamp',v:'Integrado'}]},
+ {id:5,name:'Marshall Stanmore III',brand:'Marshall',price:1490000,oldPrice:null,category:'audio',badge:null,rating:4.8,reviews:143,img:U('photo-1608043152269-423dbba4e7e1'),desc:'Altavoz BT estetica rock clasica. 80W, control analogico, app Marshall.',specs:[{k:'BT',v:'5.2'},{k:'Potencia',v:'80W'},{k:'Entradas',v:'BT + 3.5mm'},{k:'App',v:'Marshall'}]},
+ {id:25,name:'WH-1000XM6',brand:'Sony',price:1590000,oldPrice:1890000,category:'audio',badge:'Nuevo',rating:4.9,reviews:641,img:U('photo-1546435770-a3e426bf472b'),desc:'Auriculares over-ear con ANC mas avanzado del mercado. 40h bateria, plegables.',specs:[{k:'ANC',v:'Adaptive AI'},{k:'Bateria',v:'40h'},{k:'Codec',v:'LDAC / AAC'},{k:'Peso',v:'254g'}]},
+ {id:26,name:'HomePod mini',brand:'Apple',price:890000,oldPrice:null,category:'audio',badge:null,rating:4.7,reviews:318,img:U('photo-1545454675-3531b543be5d'),desc:'Altavoz inteligente compacto con audio 360 grados, Siri integrado y hub de hogar.',specs:[{k:'Audio',v:'360 Spatial'},{k:'Chip',v:'S5'},{k:'Colores',v:'4 opciones'},{k:'Smart Home',v:'Thread/UWB'}]},
+ {id:27,name:'Sonos Era 300',brand:'Sonos',price:2190000,oldPrice:null,category:'audio',badge:'Premium',rating:4.8,reviews:156,img:U('photo-1505740420928-5e560c06d30e'),desc:'Altavoz Dolby Atmos con 6 drivers amplificados. La mejor experiencia sonora del hogar.',specs:[{k:'Audio',v:'Dolby Atmos'},{k:'Drivers',v:'6 amplificados'},{k:'WiFi',v:'WiFi 6'},{k:'App',v:'Sonos'}]},
+ {id:28,name:'AirPods Max 2',brand:'Apple',price:2590000,oldPrice:2890000,category:'audio',badge:'Sale',rating:4.8,reviews:204,img:U('photo-1572635526819-d2e2734c7a18'),desc:'Auriculares premium over-ear con ANC adaptativo, audio espacial y 40h de bateria.',specs:[{k:'ANC',v:'Adaptativo'},{k:'Chip',v:'H2'},{k:'Bateria',v:'40h'},{k:'Estuche',v:'USB-C'}]},
+ {id:29,name:'JBL Charge 6',brand:'JBL',price:590000,oldPrice:690000,category:'audio',badge:'Oferta',rating:4.6,reviews:892,img:U('photo-1608043152269-423dbba4e7e1'),desc:'Parlante portatil resistente IP67, 24h bateria y funcion carga de dispositivos.',specs:[{k:'Bateria',v:'24h'},{k:'IP',v:'IP67'},{k:'Watt',v:'30W'},{k:'Power bank',v:'Si'}]},
+ {id:55,name:'Bose QuietComfort 45',brand:'Bose',price:1290000,oldPrice:1490000,category:'audio',badge:'Oferta',rating:4.8,reviews:447,img:U('photo-1546435770-a3e426bf472b'),desc:'Auriculares inalambricos iconicos con ANC multicapa y modo Aware. 24h bateria.',specs:[{k:'ANC',v:'Multicapa'},{k:'Bateria',v:'24h'},{k:'Modos',v:'Quiet / Aware'},{k:'Carga',v:'15min = 3h'}]},
+ {id:56,name:'Sennheiser Momentum 4',brand:'Sennheiser',price:1390000,oldPrice:null,category:'audio',badge:'Premium',rating:4.8,reviews:198,img:U('photo-1505740420928-5e560c06d30e'),desc:'Auriculares audiofilo con 60h bateria, ANC adaptativo y carga rapida USB-C.',specs:[{k:'Bateria',v:'60h'},{k:'ANC',v:'Adaptativo'},{k:'Respuesta',v:'6Hz-22kHz'},{k:'App',v:'Sennheiser Smart'}]},
+ {id:6,name:'Watch Ultra 2',brand:'Samsung',price:1390000,oldPrice:null,category:'wearables',badge:'Nuevo',rating:4.9,reviews:189,img:U('photo-1434493789847-2f02dc6ca35d'),desc:'Smartwatch AMOLED 1.8 pulgadas, GPS multi-banda, salud avanzado. 7 dias de bateria.',specs:[{k:'Pantalla',v:'1.8 AMOLED'},{k:'Bateria',v:'7 dias'},{k:'GPS',v:'Multi-banda'},{k:'Resistencia',v:'10ATM'}]},
+ {id:7,name:'Ring 4 Pro',brand:'Oura',price:1190000,oldPrice:null,category:'wearables',badge:'Premium',rating:4.8,reviews:156,img:U('photo-1605100804763-247f67b3557e'),desc:'Anillo de titanio con seguimiento de sueno, HR y temperatura. 7 dias.',specs:[{k:'Material',v:'Titanio G5'},{k:'Bateria',v:'7 dias'},{k:'Sensores',v:'HR+SpO2+Temp'},{k:'Agua',v:'100m'}]},
+ {id:8,name:'Fitbit Charge 6',brand:'Google',price:630000,oldPrice:750000,category:'wearables',badge:'Oferta',rating:4.5,reviews:302,img:U('photo-1575311373937-040b8e1fd5b6'),desc:'Pulsera fitness GPS, Google Maps, sueno avanzado. 7 dias de bateria.',specs:[{k:'GPS',v:'Integrado'},{k:'Bateria',v:'7 dias'},{k:'Pantalla',v:'AMOLED'},{k:'NFC',v:'Google Pay'}]},
+ {id:9,name:'Garmin Fenix 7X',brand:'Garmin',price:2790000,oldPrice:3190000,category:'wearables',badge:'Sale',rating:4.9,reviews:241,img:U('photo-1523275335684-37898b6baf30'),desc:'Smartwatch aventura solar, mapas topo multibanda, 37 dias bateria.',specs:[{k:'GPS',v:'Multibanda'},{k:'Solar',v:'Si'},{k:'Bateria',v:'37 dias'},{k:'Resist.',v:'10ATM MIL-STD'}]},
+ {id:30,name:'Apple Watch S10 46mm',brand:'Apple',price:1790000,oldPrice:null,category:'wearables',badge:'Nuevo',rating:4.9,reviews:763,img:U('photo-1434493789847-2f02dc6ca35d'),desc:'Apple Watch mas delgado. OLED always-on, deteccion de apnea del sueno y ECG.',specs:[{k:'Pantalla',v:'OLED 46mm'},{k:'Bateria',v:'18h'},{k:'Salud',v:'Apnea ECG SpO2'},{k:'Chip',v:'S10'}]},
+ {id:31,name:'Galaxy Watch Ultra',brand:'Samsung',price:1990000,oldPrice:2390000,category:'wearables',badge:'Sale',rating:4.8,reviews:287,img:U('photo-1523275335684-37898b6baf30'),desc:'Smartwatch en titanio, GPS dual y pantalla 2200 nits para exteriores.',specs:[{k:'Carcasa',v:'Titanio'},{k:'Bateria',v:'60h'},{k:'Nits',v:'2200'},{k:'IP',v:'10ATM / MIL-STD'}]},
+ {id:32,name:'Polar Vantage V3',brand:'Polar',price:2490000,oldPrice:null,category:'wearables',badge:'Premium',rating:4.8,reviews:98,img:U('photo-1575311373937-040b8e1fd5b6'),desc:'Reloj deportivo profesional con ECG, mapas offline y 140h de bateria GPS.',specs:[{k:'Bateria',v:'140h GPS'},{k:'ECG',v:'Integrado'},{k:'Mapas',v:'Offline'},{k:'Sensores',v:'HR+SpO2+ECG'}]},
+ {id:33,name:'Withings ScanWatch 2',brand:'Withings',price:1190000,oldPrice:1390000,category:'wearables',badge:'Oferta',rating:4.7,reviews:145,img:U('photo-1605100804763-247f67b3557e'),desc:'Smartwatch hibrido medico certificado con ECG, SpO2 y diseno analogo premium.',specs:[{k:'ECG',v:'Certificado CE'},{k:'Bateria',v:'30 dias'},{k:'Diseno',v:'Analogo'},{k:'App',v:'Health Mate'}]},
+ {id:57,name:'WHOOP 4.0',brand:'WHOOP',price:890000,oldPrice:null,category:'wearables',badge:null,rating:4.6,reviews:412,img:U('photo-1434493789847-2f02dc6ca35d'),desc:'Banda de fitness sin pantalla que monitorea recuperacion, carga y sueno 24/7.',specs:[{k:'Bateria',v:'5 dias'},{k:'Sensores',v:'HR SpO2 Temp'},{k:'Carga',v:'En muneca'},{k:'App',v:'WHOOP'}]},
+ {id:10,name:'MechKey Pro 75',brand:'Keychron',price:510000,oldPrice:630000,category:'perifericos',badge:'Sale',rating:4.7,reviews:412,img:U('photo-1541140532154-b024d705b90a'),desc:'Teclado mecanico 75% switches intercambiables, RGB por tecla, triple conexion.',specs:[{k:'Switches',v:'Red/Brown/Blue'},{k:'Layout',v:'75% TKL'},{k:'Conexion',v:'USB-C/BT/2.4G'},{k:'RGB',v:'Por tecla'}]},
+ {id:11,name:'MX Master 4',brand:'Logitech',price:390000,oldPrice:470000,category:'perifericos',badge:'Oferta',rating:4.8,reviews:789,img:U('photo-1527814050087-3793815479db'),desc:'Raton ergonomico premium, scroll MagSpeed, 8K DPI, 3 dispositivos simultaneos.',specs:[{k:'DPI',v:'200-8000'},{k:'Scroll',v:'MagSpeed'},{k:'Dispositivos',v:'3'},{k:'Bateria',v:'70 dias'}]},
+ {id:12,name:'StreamDeck XL',brand:'Elgato',price:790000,oldPrice:910000,category:'perifericos',badge:'Sale',rating:4.7,reviews:198,img:U('photo-1593642632559-0c6d3fc62b89'),desc:'32 teclas LCD personalizables para streaming y productividad profesional.',specs:[{k:'Teclas',v:'32 LCD'},{k:'Conexion',v:'USB-C'},{k:'Software',v:'Stream Deck'},{k:'Compat.',v:'Mac/Win'}]},
+ {id:34,name:'HyperX Alloy Origins 65',brand:'HyperX',price:490000,oldPrice:590000,category:'perifericos',badge:'Sale',rating:4.7,reviews:534,img:U('photo-1541140532154-b024d705b90a'),desc:'Teclado gaming 65% en aluminio. Switches HyperX Red, RGB por tecla y USB-C.',specs:[{k:'Layout',v:'65%'},{k:'Cuerpo',v:'Aluminio'},{k:'Switches',v:'HyperX Red'},{k:'Conexion',v:'USB-C'}]},
+ {id:35,name:'Logitech G Pro X 2',brand:'Logitech',price:590000,oldPrice:null,category:'perifericos',badge:'Nuevo',rating:4.9,reviews:312,img:U('photo-1527814050087-3793815479db'),desc:'Raton gaming inalambrico 60g. Sensor HERO 2 25K, 70h bateria y LIGHTSPEED.',specs:[{k:'Sensor',v:'HERO 2 25K'},{k:'Peso',v:'60g'},{k:'Bateria',v:'70h'},{k:'Conexion',v:'LIGHTSPEED'}]},
+ {id:36,name:'Wacom Intuos Pro M',brand:'Wacom',price:1190000,oldPrice:1390000,category:'perifericos',badge:'Oferta',rating:4.8,reviews:178,img:U('photo-1593642632559-0c6d3fc62b89'),desc:'Tableta grafica profesional con 8192 niveles de presion, tilt y multi-touch.',specs:[{k:'Niveles',v:'8192 presion'},{k:'Tilt',v:'+-60 grados'},{k:'Touch',v:'Multi-touch'},{k:'Area',v:'224x148mm'}]},
+ {id:38,name:'Samsung T9 SSD 2TB',brand:'Samsung',price:790000,oldPrice:890000,category:'perifericos',badge:'Oferta',rating:4.8,reviews:421,img:U('photo-1597872200969-2b65d56bd16b'),desc:'SSD portatil USB 3.2 Gen 2x2 hasta 2000MB/s y resistencia IP65.',specs:[{k:'Velocidad',v:'2000MB/s'},{k:'Capacidad',v:'2TB'},{k:'IP',v:'IP65'},{k:'Interfaz',v:'USB 3.2 G2x2'}]},
+ {id:58,name:'Anker 778 Thunderbolt Dock',brand:'Anker',price:890000,oldPrice:990000,category:'perifericos',badge:'Sale',rating:4.7,reviews:234,img:U('photo-1587829741301-dc798b83add3'),desc:'Docking station Thunderbolt 4 con 12 puertos, carga 96W y doble 4K 60Hz.',specs:[{k:'Puertos',v:'12 total'},{k:'Carga',v:'96W PD'},{k:'Monitores',v:'Dual 4K 60Hz'},{k:'Interfaz',v:'TB4'}]},
+ {id:59,name:'Razer DeathAdder V3 HyperSpeed',brand:'Razer',price:390000,oldPrice:490000,category:'perifericos',badge:'Sale',rating:4.7,reviews:567,img:U('photo-1585338107963-9b4f585a4a02'),desc:'Raton inalambrico ultraligero con sensor Focus Pro 30K y conectividad HyperSpeed.',specs:[{k:'Sensor',v:'Focus Pro 30K'},{k:'Peso',v:'64g'},{k:'Bateria',v:'90h'},{k:'Conexion',v:'HyperSpeed'}]},
+ {id:13,name:'MacBook Air M3',brand:'Apple',price:5190000,oldPrice:5590000,category:'computacion',badge:'Nuevo',rating:4.9,reviews:643,img:U('photo-1517336714731-489689fd1ca8'),desc:'MacBook Air M3, pantalla Liquid Retina 13.6 pulgadas, 18h bateria, diseno ultrafino.',specs:[{k:'Chip',v:'Apple M3'},{k:'RAM',v:'16GB'},{k:'SSD',v:'512GB'},{k:'Bateria',v:'18 horas'}]},
+ {id:14,name:'iPad Pro M4 13"',brand:'Apple',price:4390000,oldPrice:null,category:'computacion',badge:'Nuevo',rating:4.9,reviews:421,img:U('photo-1544244015-0df4b3ffc6b0'),desc:'iPad Pro 13 pulgadas chip M4, pantalla Ultra Retina XDR OLED. El mas delgado de Apple.',specs:[{k:'Chip',v:'Apple M4'},{k:'Pantalla',v:'13 OLED XDR'},{k:'SSD',v:'256GB-2TB'},{k:'5G',v:'Si'}]},
+ {id:15,name:'LG UltraWide 34"',brand:'LG',price:2390000,oldPrice:2790000,category:'computacion',badge:'Oferta',rating:4.7,reviews:189,img:U('photo-1527443224154-c4a3942d3acf'),desc:'Monitor ultrawide curvo 34 pulgadas QHD 160Hz, ideal para productividad y gaming.',specs:[{k:'Panel',v:'IPS QHD 160Hz'},{k:'Curvo',v:'1800R'},{k:'HDR',v:'HDR10'},{k:'Entradas',v:'2xHDMI + DP'}]},
+ {id:16,name:'Dell XPS 15',brand:'Dell',price:6390000,oldPrice:7190000,category:'computacion',badge:'Sale',rating:4.7,reviews:287,img:U('photo-1593640408182-31c70c8268f5'),desc:'Laptop 15.6 pulgadas OLED 4K, Intel Core Ultra 7, RTX 4060 para creativos.',specs:[{k:'CPU',v:'Core Ultra 7'},{k:'GPU',v:'RTX 4060'},{k:'Pantalla',v:'15.6 OLED 4K'},{k:'RAM',v:'32GB DDR5'}]},
+ {id:39,name:'Mac mini M4 Pro',brand:'Apple',price:3990000,oldPrice:null,category:'computacion',badge:'Nuevo',rating:4.9,reviews:289,img:U('photo-1484788984921-03950022c9ef'),desc:'La computadora de escritorio mas pequena con chip M4 Pro. 3 puertos Thunderbolt 5.',specs:[{k:'Chip',v:'Apple M4 Pro'},{k:'RAM',v:'24GB'},{k:'SSD',v:'512GB'},{k:'Puertos',v:'3x TB5 + HDMI'}]},
+ {id:40,name:'ASUS ROG Zephyrus G16',brand:'ASUS',price:8990000,oldPrice:9990000,category:'computacion',badge:'Sale',rating:4.8,reviews:134,img:U('photo-1593640408182-31c70c8268f5'),desc:'Laptop gaming ultradelgada con RTX 4090, OLED 240Hz en solo 1.85kg.',specs:[{k:'CPU',v:'Ryzen 9 HX'},{k:'GPU',v:'RTX 4090'},{k:'Pantalla',v:'16 OLED 240Hz'},{k:'RAM',v:'32GB DDR5'}]},
+ {id:41,name:'Samsung Odyssey G9 49"',brand:'Samsung',price:5990000,oldPrice:6990000,category:'computacion',badge:'Oferta',rating:4.7,reviews:98,img:U('photo-1527443224154-c4a3942d3acf'),desc:'Monitor ultrawide 49 pulgadas 5120x1440 240Hz OLED. La experiencia mas inmersiva.',specs:[{k:'Pantalla',v:'49 OLED 5K'},{k:'Curvo',v:'1800R'},{k:'Hz',v:'240Hz'},{k:'HDR',v:'HDR2000'}]},
+ {id:42,name:'Lenovo ThinkPad X1 Carbon',brand:'Lenovo',price:7490000,oldPrice:8190000,category:'computacion',badge:'Sale',rating:4.8,reviews:203,img:U('photo-1517336714731-489689fd1ca8'),desc:'Business laptop ultraligero 1.12kg, pantalla 2.8K, 15h bateria y certificacion MIL-STD.',specs:[{k:'CPU',v:'Core Ultra 7'},{k:'Peso',v:'1.12kg'},{k:'Pantalla',v:'14 IPS 2.8K'},{k:'Bateria',v:'15h'}]},
+ {id:43,name:'iPad Air M3 13"',brand:'Apple',price:2990000,oldPrice:null,category:'computacion',badge:'Nuevo',rating:4.8,reviews:376,img:U('photo-1544244015-0df4b3ffc6b0'),desc:'iPad Air 13 pulgadas chip M3. Pantalla Liquid Retina, Apple Pencil Pro y Smart Folio.',specs:[{k:'Chip',v:'Apple M3'},{k:'Pantalla',v:'13 Liquid Retina'},{k:'Peso',v:'617g'},{k:'Lapiz',v:'Apple Pencil Pro'}]},
+ {id:60,name:'Dell UltraSharp 27 4K',brand:'Dell',price:2190000,oldPrice:2490000,category:'computacion',badge:'Sale',rating:4.8,reviews:312,img:U('photo-1527443224154-c4a3942d3acf'),desc:'Monitor profesional 4K IPS con 100% sRGB, USB-C 90W y hub incorporado.',specs:[{k:'Pantalla',v:'27 IPS 4K'},{k:'sRGB',v:'100%'},{k:'USB-C',v:'90W PD'},{k:'Hub',v:'USB 3.2'}]},
+ {id:17,name:'Sony A7C II',brand:'Sony',price:8790000,oldPrice:9590000,category:'fotografia',badge:'Sale',rating:4.9,reviews:156,img:U('photo-1516035069371-29a1b244cc32'),desc:'Camara mirrorless full-frame 33MP, AF con IA, video 4K 60fps, compacta.',specs:[{k:'Sensor',v:'33MP FF'},{k:'AF',v:'759 puntos IA'},{k:'Video',v:'4K 60fps'},{k:'IBIS',v:'5 ejes'}]},
+ {id:18,name:'DJI Mini 4 Pro',brand:'DJI',price:3030000,oldPrice:null,category:'fotografia',badge:'Nuevo',rating:4.8,reviews:312,img:U('photo-1473968512647-3e447244af8f'),desc:'Dron sub-250g, 4K/60fps HDR, obstaculos omnidireccionales, 34 min vuelo.',specs:[{k:'Peso',v:'menos de 249g'},{k:'Video',v:'4K 60fps HDR'},{k:'Vuelo',v:'34 min'},{k:'Alcance',v:'20 km'}]},
+ {id:19,name:'GoPro Hero 13',brand:'GoPro',price:1790000,oldPrice:1990000,category:'fotografia',badge:'Oferta',rating:4.7,reviews:498,img:U('photo-1526170375885-4d8ecf77b99f'),desc:'Action cam HyperSmooth 6.0, lentes intercambiables, 5.3K 60fps.',specs:[{k:'Video',v:'5.3K 60fps'},{k:'Estab.',v:'HyperSmooth 6.0'},{k:'Bateria',v:'89 min'},{k:'Resist.',v:'10m agua'}]},
+ {id:44,name:'Canon EOS R6 Mark III',brand:'Canon',price:8490000,oldPrice:9290000,category:'fotografia',badge:'Sale',rating:4.9,reviews:167,img:U('photo-1516035069371-29a1b244cc32'),desc:'Mirrorless full-frame 40MP, AF Dual Pixel Gen III, video 6K RAW y 40fps.',specs:[{k:'Sensor',v:'40MP FF'},{k:'AF',v:'Dual Pixel Gen III'},{k:'Video',v:'6K RAW'},{k:'FPS',v:'40fps'}]},
+ {id:45,name:'DJI Osmo Pocket 3',brand:'DJI',price:1490000,oldPrice:1690000,category:'fotografia',badge:'Oferta',rating:4.8,reviews:534,img:U('photo-1473968512647-3e447244af8f'),desc:'Camara pocket sensor 1 pulgada, estabilizador mecanico 3 ejes y 4K/120fps.',specs:[{k:'Sensor',v:'1 pulgada'},{k:'Video',v:'4K 120fps'},{k:'Estab.',v:'3-axis gimbal'},{k:'Pantalla',v:'2 giratoria'}]},
+ {id:46,name:'Fujifilm X100VI',brand:'Fujifilm',price:4990000,oldPrice:null,category:'fotografia',badge:'Nuevo',rating:4.9,reviews:287,img:U('photo-1526170375885-4d8ecf77b99f'),desc:'Camara compacta premium 40MP APS-C con IBIS de 7 paradas y visor hibrido.',specs:[{k:'Sensor',v:'40MP APS-C'},{k:'IBIS',v:'7 paradas'},{k:'Visor',v:'Hibrido OVF/EVF'},{k:'Video',v:'6.2K'}]},
+ {id:61,name:'Sony FX30',brand:'Sony',price:3490000,oldPrice:3890000,category:'fotografia',badge:'Sale',rating:4.8,reviews:189,img:U('photo-1516035069371-29a1b244cc32'),desc:'Camara cinema APS-C con sensor 26MP, 4K S-Log3 y montura E compacta.',specs:[{k:'Sensor',v:'26MP APS-C'},{k:'Video',v:'4K S-Log3'},{k:'Montura',v:'Sony E'},{k:'IBIS',v:'Activo'}]},
+ {id:62,name:'Zhiyun Crane 4',brand:'Zhiyun',price:1190000,oldPrice:1390000,category:'fotografia',badge:'Oferta',rating:4.7,reviews:234,img:U('photo-1473968512647-3e447244af8f'),desc:'Gimbal de 3 ejes para camaras hasta 3.2kg, autofocus nativo y pantalla OLED.',specs:[{k:'Carga',v:'3.2kg'},{k:'Bateria',v:'12h'},{k:'AF',v:'Follow Focus motor'},{k:'Pantalla',v:'OLED lateral'}]},
+ {id:20,name:'DualSense Edge',brand:'Sony',price:790000,oldPrice:null,category:'gaming',badge:'Premium',rating:4.8,reviews:387,img:U('photo-1606144042614-b241c4a9701c'),desc:'Control PS5 profesional, sticks intercambiables, retroalimentacion haptica.',specs:[{k:'Sticks',v:'Intercambiables'},{k:'Gatillos',v:'Adaptativos'},{k:'Bateria',v:'Dual'},{k:'USB',v:'Type-C'}]},
+ {id:21,name:'Razer DeathAdder V3',brand:'Razer',price:355000,oldPrice:435000,category:'gaming',badge:'Sale',rating:4.7,reviews:634,img:U('photo-1585338107963-9b4f585a4a02'),desc:'Raton gaming ultraligero 59g, sensor Focus Pro 30K, botones opticos Gen-3.',specs:[{k:'Sensor',v:'Focus Pro 30K'},{k:'Peso',v:'59g'},{k:'Botones',v:'Opticos Gen-3'},{k:'Cable',v:'SpeedFlex'}]},
+ {id:22,name:'ROG Monitor 27" OLED',brand:'ASUS',price:2190000,oldPrice:2590000,category:'gaming',badge:'Oferta',rating:4.8,reviews:231,img:U('photo-1547119957-637f8679db1e'),desc:'Monitor gaming 27 pulgadas QHD 240Hz OLED, 0.03ms, NVIDIA G-Sync Compatible.',specs:[{k:'Panel',v:'OLED 27 QHD'},{k:'Hz',v:'240Hz'},{k:'Resp.',v:'0.03ms'},{k:'HDR',v:'True Black 400'}]},
+ {id:23,name:'Arctis Nova Pro',brand:'SteelSeries',price:1110000,oldPrice:1310000,category:'gaming',badge:'Sale',rating:4.9,reviews:178,img:U('photo-1612444530588-cbfa6addf34b'),desc:'Headset gaming ANC activo, Hi-Res, bateria hot-swap, multi-plataforma.',specs:[{k:'ANC',v:'Activo'},{k:'Hi-Res',v:'Si'},{k:'Bateria',v:'Hot-swap'},{k:'Compat.',v:'PC/PS/Switch'}]},
+ {id:24,name:'Corsair K100 RGB',brand:'Corsair',price:870000,oldPrice:990000,category:'gaming',badge:'Oferta',rating:4.7,reviews:342,img:U('photo-1511467687858-23d96c32e4ae'),desc:'Teclado gaming mecanico OPX optical-mechanical, pantalla iCUE LCD y rueda multimedia.',specs:[{k:'Switches',v:'OPX Optical'},{k:'LCD',v:'iCUE Panel'},{k:'RGB',v:'44 zonas'},{k:'Polling',v:'4000Hz'}]},
+ {id:48,name:'PlayStation 5 Pro',brand:'Sony',price:3490000,oldPrice:null,category:'gaming',badge:'Nuevo',rating:4.9,reviews:892,img:U('photo-1606144042614-b241c4a9701c'),desc:'PS5 Pro con GPU 45% mas potente, trazado de rayos avanzado y SSD 2TB.',specs:[{k:'GPU',v:'+45% vs PS5'},{k:'SSD',v:'2TB'},{k:'Ray Tracing',v:'Avanzado'},{k:'Resolucion',v:'8K compatible'}]},
+ {id:49,name:'Xbox Series X 2TB',brand:'Microsoft',price:2790000,oldPrice:3190000,category:'gaming',badge:'Sale',rating:4.8,reviews:567,img:U('photo-1585338107963-9b4f585a4a02'),desc:'La Xbox mas potente. 2TB SSD, 4K 120fps y Quick Resume multiuego.',specs:[{k:'SSD',v:'2TB NVMe'},{k:'FPS',v:'4K 120fps'},{k:'Quick Resume',v:'Si'},{k:'GPU',v:'12 TFLOPS'}]},
+ {id:50,name:'Razer Kraken V4 Pro',brand:'Razer',price:890000,oldPrice:990000,category:'gaming',badge:'Oferta',rating:4.7,reviews:312,img:U('photo-1612444530588-cbfa6addf34b'),desc:'Headset gaming con sonido THX Spatial, pantalla OLED en diadema y haptico.',specs:[{k:'Audio',v:'THX Spatial'},{k:'Display',v:'OLED diadema'},{k:'Haptico',v:'Si'},{k:'Mic',v:'Retractil'}]},
+ {id:51,name:'Nintendo Switch 2',brand:'Nintendo',price:1990000,oldPrice:null,category:'gaming',badge:'Nuevo',rating:4.9,reviews:1240,img:U('photo-1547119957-637f8679db1e'),desc:'La nueva consola hibrida de Nintendo con pantalla 1080p y soporte 4K en TV.',specs:[{k:'Pantalla',v:'7 LCD 1080p'},{k:'TV',v:'4K 60fps'},{k:'Bateria',v:'5-9h'},{k:'JoyCon',v:'Magneticos'}]},
+ {id:52,name:'Secretlab Titan Evo XL',brand:'Secretlab',price:2490000,oldPrice:null,category:'gaming',badge:'Premium',rating:4.8,reviews:423,img:U('photo-1593642632559-0c6d3fc62b89'),desc:'Silla gaming ergonomica con soporte lumbar magnetico y tela SoftWeave Plus.',specs:[{k:'Material',v:'SoftWeave Plus'},{k:'Lumbar',v:'Magnetico 4D'},{k:'Reclinable',v:'85-165 grados'},{k:'Peso max.',v:'130kg'}]},
+ {id:53,name:'HyperX Pulsefire Haste 2 Pro',brand:'HyperX',price:270000,oldPrice:330000,category:'gaming',badge:'Sale',rating:4.7,reviews:634,img:U('photo-1527814050087-3793815479db'),desc:'Raton gaming ultraligero 53g, sensor TrueMove Pro 26K y diseno honeycomb.',specs:[{k:'Sensor',v:'TrueMove Pro 26K'},{k:'Peso',v:'53g'},{k:'DPI',v:'100-26000'},{k:'Botones',v:'6 programables'}]},
+ {id:54,name:'Elgato 4K X Capture',brand:'Elgato',price:1190000,oldPrice:1390000,category:'gaming',badge:'Oferta',rating:4.8,reviews:145,img:U('photo-1587829741301-dc798b83add3'),desc:'Capturadora 4K60 HDR10+ con passthrough 4K144Hz para streaming profesional.',specs:[{k:'Captura',v:'4K 60fps HDR10+'},{k:'Passthrough',v:'4K 144Hz'},{k:'Latencia',v:'Ultra-baja'},{k:'Software',v:'4K Capture Utility'}]},
+ {id:63,name:'Corsair iCUE Link Hub',brand:'Corsair',price:590000,oldPrice:null,category:'gaming',badge:null,rating:4.6,reviews:198,img:U('photo-1511467687858-23d96c32e4ae'),desc:'Hub inteligente RGB con 14 puertos para conectar todos los componentes Corsair iCUE.',specs:[{k:'Puertos',v:'14 iCUE LINK'},{k:'RGB',v:'iCUE software'},{k:'Sensores',v:'Temp/Voltaje'},{k:'USB',v:'Type-C 3.1'}]}
+];
+var brands=[
+ {icon:'🎵',name:'Sony',origin:'Tokio, Japon',desc:'Lider mundial en audio, fotografia y electronica. Mas de 75 anos de innovacion.',tags:['Audio','Fotografia','Gaming'],count:38},
+ {icon:'🍎',name:'Apple',origin:'Cupertino, USA',desc:'El ecosistema mas integrado. Dispositivos con diseno excepcional y performance sin igual.',tags:['Computacion','Wearables','Accesorios'],count:24},
+ {icon:'🖱',name:'Logitech',origin:'Lausana, Suiza',desc:'La referencia en perifericos de precision para profesionales y gamers a nivel global.',tags:['Perifericos','Gaming','Video'],count:31},
+ {icon:'🔊',name:'Bose',origin:'Massachusetts, USA',desc:'Audio premium con tecnologia de cancelacion de ruido pionera. Sonido de referencia.',tags:['Audio','Noise-Cancelling'],count:19},
+ {icon:'⌚',name:'Samsung',origin:'Seoul, Corea',desc:'Innovacion en wearables, pantallas y electronica. Galaxy Watch lidera el mercado Android.',tags:['Wearables','Pantallas'],count:27},
+ {icon:'🐍',name:'Razer',origin:'San Francisco, USA',desc:'La marca referente en gaming. Perifericos de alta performance con estetica RGB.',tags:['Gaming','Perifericos','RGB'],count:22},
+ {icon:'✈️',name:'DJI',origin:'Shenzhen, China',desc:'Lider en drones y estabilizadores. Democratizando la fotografia aerea.',tags:['Drones','Fotografia'],count:14},
+ {icon:'⌨️',name:'Keychron',origin:'Hong Kong',desc:'La favorita de los entusiastas de teclados mecanicos. Calidad y personalizacion.',tags:['Teclados','Mecanicos'],count:16},
+ {icon:'🎙',name:'Audio-Technica',origin:'Tokio, Japon',desc:'Audio de referencia profesional. Desde estudios de grabacion hasta audiologos.',tags:['Audio Pro','Microfonos','DJ'],count:12},
+ {icon:'🏃',name:'Garmin',origin:'Olathe, USA',desc:'GPS y wearables deportivos de nivel profesional. La opcion de atletas y aventureros.',tags:['Wearables','GPS','Deportes'],count:18},
+ {icon:'🎮',name:'ASUS',origin:'Taipei, Taiwan',desc:'Hardware de alto rendimiento para gaming. ROG es el estandar en monitores gaming.',tags:['Gaming','Monitores'],count:29},
+ {icon:'📡',name:'Elgato',origin:'Munich, Alemania',desc:'El estandar en equipamiento para streaming. Stream Deck y capturadoras de referencia.',tags:['Streaming','Captura'],count:11}
+];
+var faqs=[
+ {q:'Cuanto tarda el envio?',a:'Envio estandar 3-5 dias habiles. Envio express 24-48h. Gratis en pedidos superiores a $800.000.'},
+ {q:'Como hago una devolucion?',a:'Tienes 30 dias desde recepcion para devolver cualquier producto. El proceso es gratuito.'},
+ {q:'Que garantia tienen los productos?',a:'Garantia minima 1 ano. Apple, Sony y Samsung tienen garantia extendida de 2 anos.'},
+ {q:'Como hago seguimiento a mi pedido?',a:'Recibiras numero de tracking por email al confirmar. Tambien por chat.'},
+ {q:'Aceptan pagos a cuotas?',a:'Si, hasta 12 cuotas sin interes con tarjetas de los principales bancos.'},
+ {q:'Los productos son originales?',a:'100% originales. Somos distribuidores autorizados. Garantia oficial del fabricante.'},
+ {q:'Hacen envios internacionales?',a:'Enviamos a Colombia, Mexico, Chile, Argentina y Peru.'}
+];
+var cart=[],currentProduct=null,currentQty=1,currentFilter='all',currentSearch='';
+function showPage(page){
+ document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+ document.getElementById('page-'+page).classList.add('active');
+ document.querySelectorAll('.nav-links a,.mobile-menu a').forEach(function(a){a.classList.remove('active');});
+ var n=document.getElementById('nav-'+page),mn=document.getElementById('mnav-'+page);
+ if(n)n.classList.add('active');if(mn)mn.classList.add('active');
+ window.scrollTo(0,0);document.body.style.overflow='';
+ if(page==='home')renderHomeGrid();
+ if(page==='productos')renderProducts(getFiltered());
+ if(page==='marcas')renderBrands();
+ if(page==='deals')renderDeals();
+ if(page==='soporte')renderFaq();
+}
+function fmt(n){return '$'+n.toLocaleString('es-CO');}
+function cardHTML(p){
+ var badge=p.badge?'<div class="product-badge'+(p.badge==='Sale'||p.badge==='Oferta'?' deal':'')+'">'+p.badge+'</div>':'';
+ var oldP=p.oldPrice?'<span class="product-price-old">'+fmt(p.oldPrice)+'</span>':'';
+ return '<div class="product-card" onclick="openProductModal('+p.id+')">'
+  +'<div class="product-img-wrap">'
+  +'<img src="'+p.img+'" alt="'+p.name+'" loading="lazy" referrerpolicy="no-referrer" onerror="imgFail(this,\''+p.category+'\')">'
+  +badge
+  +'<div class="product-overlay"><button class="overlay-btn" onclick="event.stopPropagation();openProductModal('+p.id+')">Ver Detalle</button></div>'
+  +'</div><div class="product-info">'
+  +'<div class="product-brand">'+p.brand+'</div>'
+  +'<div class="product-name">'+p.name+'</div>'
+  +'<div class="product-footer"><div><span class="product-price">'+fmt(p.price)+'</span>'+oldP+'</div>'
+  +'<div class="product-rating"><span class="stars">&#9733;</span>'+p.rating+' ('+p.reviews+')</div>'
+  +'</div></div></div>';
+}
+function renderHomeGrid(){document.getElementById('homeGrid').innerHTML=products.filter(function(p){return p.rating>=4.8;}).slice(0,8).map(cardHTML).join('');}
+function getFiltered(){
+ var l=currentFilter==='all'?products:products.filter(function(p){return p.category===currentFilter;});
+ if(currentSearch.trim()){var q=currentSearch.toLowerCase();l=l.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||p.brand.toLowerCase().indexOf(q)>=0||p.category.toLowerCase().indexOf(q)>=0;});}
+ return l;
+}
+function renderProducts(list){
+ var g=document.getElementById('productsGrid');
+ if(!list.length){g.innerHTML='<div class="empty-state"><div class="empty-icon">&#128269;</div><div class="empty-title">Sin resultados</div><div class="empty-sub">No encontramos nada para "'+currentSearch+'"</div></div>';return;}
+ g.innerHTML=list.map(cardHTML).join('');
+}
+function filterProducts(cat,btn){document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');currentFilter=cat;renderProducts(getFiltered());}
+function renderBrands(){
+ document.getElementById('brandsGrid').innerHTML=brands.map(function(b){
+  return '<div class="brand-card"><div class="brand-logo-area"><div class="brand-icon">'+b.icon+'</div><div><div class="brand-name">'+b.name+'</div><div class="brand-origin">'+b.origin+'</div></div></div><div class="brand-desc">'+b.desc+'</div><div class="brand-tags">'+b.tags.map(function(t){return '<span class="brand-tag">'+t+'</span>';}).join('')+'</div><div class="brand-count">Disponibles: <span>'+b.count+'</span></div></div>';
+ }).join('');
+}
+function renderDeals(){document.getElementById('dealsGrid').innerHTML=products.filter(function(p){return p.oldPrice;}).map(cardHTML).join('');}
+function renderFaq(){
+ document.getElementById('faqList').innerHTML=faqs.map(function(f,i){
+  return '<div class="faq-item" id="faq'+i+'"><div class="faq-question" onclick="toggleFaq('+i+')"><span class="fq-text">'+f.q+'</span><span class="fq-icon">+</span></div><div class="faq-answer">'+f.a+'</div></div>';
+ }).join('');
+}
+function toggleFaq(i){var item=document.getElementById('faq'+i),wasOpen=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(function(x){x.classList.remove('open');});if(!wasOpen)item.classList.add('open');}
+var cdTotal=8*3600+34*60+22;
+setInterval(function(){if(cdTotal<=0)return;cdTotal--;var h=Math.floor(cdTotal/3600),m=Math.floor((cdTotal%3600)/60),s=cdTotal%60;var hE=document.getElementById('cdH'),mE=document.getElementById('cdM'),sE=document.getElementById('cdS');if(hE)hE.textContent=String(h).padStart(2,'0');if(mE)mE.textContent=String(m).padStart(2,'0');if(sE)sE.textContent=String(s).padStart(2,'0');},1000);
+var searchOpen=false;
+function toggleSearch(){searchOpen=!searchOpen;document.getElementById('searchBar').classList.toggle('open',searchOpen);if(searchOpen)setTimeout(function(){document.getElementById('searchInput').focus();},300);}
+function clearSearch(){document.getElementById('searchInput').value='';currentSearch='';document.getElementById('searchResultsLabel').style.display='none';renderProducts(getFiltered());toggleSearch();}
+function handleSearch(val){currentSearch=val;var lbl=document.getElementById('searchResultsLabel');if(val.trim()){var r=getFiltered();lbl.style.display='block';lbl.innerHTML='Mostrando <span>'+r.length+' resultados</span> para "'+val+'"';}else lbl.style.display='none';if(document.getElementById('page-productos').classList.contains('active'))renderProducts(getFiltered());else showPage('productos');}
+function toggleMenu(){document.getElementById('mobileMenu').classList.toggle('open');document.getElementById('hamburger').classList.toggle('open');}
+function closeMenu(){document.getElementById('mobileMenu').classList.remove('open');document.getElementById('hamburger').classList.remove('open');}
+function openProductModal(id){
+ currentProduct=products.filter(function(p){return p.id===id;})[0];
+ currentQty=1;document.getElementById('qtyNum').textContent='1';
+ document.getElementById('modalMainImg').src=currentProduct.img;
+ document.getElementById('modalBrand').textContent=currentProduct.brand;
+ document.getElementById('modalName').textContent=currentProduct.name;
+ document.getElementById('modalPrice').textContent=fmt(currentProduct.price);
+ document.getElementById('modalPriceOld').textContent=currentProduct.oldPrice?fmt(currentProduct.oldPrice):'';
+ document.getElementById('modalRating').textContent=currentProduct.rating+' · '+currentProduct.reviews+' resenas';
+ document.getElementById('modalDesc').textContent=currentProduct.desc;
+ document.getElementById('modalSpecs').innerHTML=currentProduct.specs.map(function(s){return '<div><div class="spec-key">'+s.k+'</div><div class="spec-val">'+s.v+'</div></div>';}).join('');
+ document.getElementById('productModal').classList.add('open');
+ document.body.style.overflow='hidden';
+}
+function closeModal(){document.getElementById('productModal').classList.remove('open');document.body.style.overflow='';}
+function handleModalClick(e){if(e.target===e.currentTarget)closeModal();}
+function changeQty(d){currentQty=Math.max(1,currentQty+d);document.getElementById('qtyNum').textContent=currentQty;}
+var toastTimer;
+function showToast(msg){clearTimeout(toastTimer);document.getElementById('toastMsg').textContent=msg;document.getElementById('toast').classList.add('show');toastTimer=setTimeout(function(){document.getElementById('toast').classList.remove('show');},2800);}
+function addToCartFromModal(){
+ if(!currentProduct)return;
+ var ex=null;for(var i=0;i<cart.length;i++){if(cart[i].id===currentProduct.id){ex=cart[i];break;}}
+ if(ex)ex.qty+=currentQty;else cart.push({id:currentProduct.id,name:currentProduct.name,brand:currentProduct.brand,price:currentProduct.price,img:currentProduct.img,qty:currentQty});
+ updateCart();closeModal();openCart();showToast(currentProduct.name+' agregado');
+}
+function cartQty(id,delta){for(var i=0;i<cart.length;i++){if(cart[i].id===id){cart[i].qty=Math.max(1,cart[i].qty+delta);break;}}updateCart();}
+function removeFromCart(id){cart=cart.filter(function(i){return i.id!==id;});updateCart();}
+function updateCart(){
+ var count=0,total=0;for(var i=0;i<cart.length;i++){count+=cart[i].qty;total+=cart[i].price*cart[i].qty;}
+ document.getElementById('cartCount').textContent=count;
+ var cc=document.getElementById('cartCount');cc.classList.add('bump');setTimeout(function(){cc.classList.remove('bump');},400);
+ document.getElementById('cartItemCount').textContent=count+' item'+(count!==1?'s':'');
+ document.getElementById('cartTotal').textContent=fmt(total);
+ document.getElementById('checkoutBtn').disabled=!cart.length;
+ var el=document.getElementById('cartItems');
+ if(!cart.length){el.innerHTML='<div class="cart-empty"><span class="cart-empty-icon">&#128722;</span><p>Tu carrito esta vacio</p></div>';return;}
+ el.innerHTML=cart.map(function(i){return '<div class="cart-item"><div class="ci-img"><img src="'+i.img+'" alt="'+i.name+'" referrerpolicy="no-referrer"></div><div><div class="ci-brand">'+i.brand+'</div><div class="ci-name">'+i.name+'</div><div class="ci-row"><span class="ci-price">'+fmt(i.price*i.qty)+'</span><div class="ci-qty"><button class="ciq-btn" onclick="cartQty('+i.id+',-1)">&#8722;</button><div class="ciq-num">'+i.qty+'</div><button class="ciq-btn" onclick="cartQty('+i.id+',1)">+</button></div></div></div><button class="ci-remove" onclick="removeFromCart('+i.id+')">&#215;</button></div>';}).join('');
+}
+function openCart(){document.getElementById('cartDrawer').classList.add('open');document.getElementById('backdrop').classList.add('show');}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('backdrop').classList.remove('show');}
+function openCheckout(){
+ if(!cart.length)return;closeCart();
+ var total=0;for(var i=0;i<cart.length;i++)total+=cart[i].price*cart[i].qty;
+ var ship=total>=800000?0:15000;
+ document.getElementById('orderSummary').innerHTML=cart.map(function(i){return '<div class="order-row"><span>'+i.name+' x'+i.qty+'</span><span>'+fmt(i.price*i.qty)+'</span></div>';}).join('')
+  +'<div class="order-row"><span>Envio</span><span>'+(ship===0?'Gratis':fmt(ship))+'</span></div>'
+  +'<div class="order-row total"><span>Total</span><span>'+fmt(total+ship)+'</span></div>';
+ document.getElementById('checkoutForm').style.display='block';
+ document.getElementById('successScreen').classList.remove('show');
+ document.getElementById('checkoutOverlay').classList.add('open');
+ document.body.style.overflow='hidden';
+}
+function closeCheckout(){document.getElementById('checkoutOverlay').classList.remove('open');document.body.style.overflow='';}
+function placeOrder(){
+ var fields=['fname','lname','email','phone','address','city','zip','card','expiry','cvv'];
+ var valid=true;
+ fields.forEach(function(f){var el=document.getElementById(f);if(!el.value.trim()){el.classList.add('error');valid=false;}else el.classList.remove('error');});
+ if(!valid)return;
+ document.getElementById('checkoutForm').style.display='none';
+ document.getElementById('successScreen').classList.add('show');
+ cart=[];updateCart();
+}
+function formatCard(el){var v=el.value.replace(/\D/g,'').substring(0,16);el.value=v.replace(/(.{4})/g,'$1 ').trim();}
+function formatExpiry(el){var v=el.value.replace(/\D/g,'').substring(0,4);if(v.length>=2)v=v.substring(0,2)+'/'+v.substring(2);el.value=v;}
+function submitContact(){showToast('Mensaje enviado! Te responderemos pronto');}
+renderHomeGrid();
+</script>
+</body>
+</html>
